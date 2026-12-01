@@ -198,7 +198,7 @@ jobs:
     name: Portability
     needs: lint
     if: needs.lint.outputs.code == 'true' && github.event_name != 'push'
-    uses: swiftlang/github-workflows/.github/workflows/swift_package_test.yml@0.0.17
+    uses: swiftlang/github-workflows/.github/workflows/swift_package_test.yml@0.0.19
     with:
       linux_swift_versions: '["6.4"]'
       linux_build_timeout: 10
