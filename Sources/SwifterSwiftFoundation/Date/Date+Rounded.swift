@@ -53,9 +53,11 @@ public extension Date {
         let candidateOffset = timeZone.secondsFromGMT(for: candidate)
         guard candidateOffset != offset else { return candidate }
 
-        // Otherwise use the offset in effect at the rounded time, unless that time was skipped by the change.
+        // Otherwise use the offset in effect at the rounded time.
         let adjusted = Date(timeIntervalSinceReferenceDate: roundedLocalSeconds - TimeInterval(candidateOffset))
-        return timeZone.secondsFromGMT(for: adjusted) == candidateOffset ? adjusted : candidate
+        guard timeZone.secondsFromGMT(for: adjusted) != candidateOffset else { return adjusted }
+        // The rounded time was skipped: one of the two dates is before the jump, and the other is at or after it.
+        return timeZone.nextDaylightSavingTimeTransition(after: min(candidate, adjusted)) ?? max(candidate, adjusted)
     }
 }
 #endif

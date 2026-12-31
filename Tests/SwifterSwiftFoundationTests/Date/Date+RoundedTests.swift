@@ -104,6 +104,32 @@ struct DateRoundedTests {
     }
 
     @Test
+    func roundsDownToTheMomentClocksSpringForward() throws {
+        // Clocks in Santiago jump from 00:00 to 01:00 on September 7, 2025, so that day starts at 01:00.
+        let calendar = try Self.calendar("America/Santiago")
+        let startOfDay = try Self.date(calendar, 2025, 9, 7, 1, 0)
+        let morning = try Self.date(calendar, 2025, 9, 7, 10, 0)
+        #expect(morning.rounded(toNearestMinutes: 1_440, in: calendar.timeZone) == startOfDay)
+
+        let early = try Self.date(calendar, 2025, 9, 7, 1, 10)
+        #expect(early.rounded(toNearestMinutes: 180, in: calendar.timeZone) == startOfDay)
+
+        let eveningBefore = try Self.date(calendar, 2025, 9, 6, 20, 0)
+        #expect(eveningBefore.rounded(toNearestMinutes: 1_440, in: calendar.timeZone) == startOfDay)
+    }
+
+    @Test
+    func roundsToTheMomentClocksSpringForwardWithinTheSkippedHour() throws {
+        // 01:30 is a multiple of 90 minutes, but clocks in London jump from 01:00 to 02:00 on March 29, 2026.
+        let calendar = try Self.calendar("Europe/London")
+        let jump = try Self.date(calendar, 2026, 3, 29, 2, 0)
+        let before = try Self.date(calendar, 2026, 3, 29, 0, 50)
+        #expect(before.rounded(toNearestMinutes: 90, in: calendar.timeZone) == jump)
+        let after = try Self.date(calendar, 2026, 3, 29, 2, 10)
+        #expect(after.rounded(toNearestMinutes: 90, in: calendar.timeZone) == jump)
+    }
+
+    @Test
     func keepsTheOccurrenceWhenClocksFallBack() throws {
         // Clocks in New York go back from 02:00 EDT to 01:00 EST on November 1, 2026, so 01:00 to 01:59 occur twice.
         let calendar = try Self.calendar("America/New_York")
